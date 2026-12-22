@@ -52,7 +52,10 @@
       var y = id === '#top' ? 0 : target;
       if (lenis) {
         lenis.start(); // it is paused while the menu is open
-        lenis.scrollTo(y, { duration: 1.3 }); // honours scroll-padding-top
+        lenis.scrollTo(y, { duration: 2, onComplete: function () { // honours scroll-padding-top
+          // the page can grow while it scrolls, so finish the last bit if the section moved
+          if (y && Math.abs(target.getBoundingClientRect().top - 96) > 8) lenis.scrollTo(y, { duration: 0.8 });
+        } });
       }
       else window.scrollTo(0, id === '#top' ? 0 : target.getBoundingClientRect().top + scrollY - 96);
       history.replaceState(null, '', id === '#top' ? ' ' : id);
@@ -143,7 +146,8 @@
   gsap.defaults({ ease: 'power3.out', duration: 0.9 });
 
   if (window.Lenis) {
-    lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1, anchors: false });
+    // wheelMultiplier sets how far one turn of the wheel goes: lower is slower
+    lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.55, anchors: false });
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
     gsap.ticker.lagSmoothing(0);
